@@ -1,1 +1,7 @@
 game_id,word,username,round_id,user_trys,victory
+aa236973-f155-4f94-83a6-348d6d4439bb,programacion,cgarciarayo,1,2,True
+aa236973-f155-4f94-83a6-348d6d4439bb,paquete,cgarciarayo,2,2,True
+aa236973-f155-4f94-83a6-348d6d4439bb,memoria,cgarciarayo,3,3,True
+f6da084a-0007-442d-88dc-34d2d47977ab,archivo,cgarciarayo,1,6,False
+f6da084a-0007-442d-88dc-34d2d47977ab,servidor,cgarciarayo,2,5,True
+f6da084a-0007-442d-88dc-34d2d47977ab,salida,cgarciarayo,3,2,True

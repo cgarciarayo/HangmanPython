@@ -1,5 +1,7 @@
 import csv
 import random
+from uuid import uuid4
+from datetime import datetime
 
 
 class Hangman:
@@ -168,12 +170,27 @@ class Hangman:
             "score": 0
         }
 
+    def save_game(self, game_id, username, start_date, end_date, final_score):
+        """Guardo la informacion final de la partida en games.csv."""
+        with open("games.csv", mode="a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow([game_id, username, start_date, end_date, final_score])
+
+    def save_round(self, game_id, word, username, round_id, user_trys, victory):
+        """Guardo la informacion de cada ronda en rounds_in_games.csv."""
+        with open("rounds_in_games.csv", mode="a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow([game_id, word, username, round_id, user_trys, victory])
+
     def play_game(self):
-        """Ejecuto una partida completa de 3 rondas."""
+        """Ejecuto una partida completa de 3 rondas y guardo sus resultados."""
         username = input("Introduce tu nombre de usuario: ").strip()
 
         while not username:
             username = input("El nombre de usuario no puede estar vacio. Introducelo de nuevo: ").strip()
+
+        game_id = str(uuid4())
+        start_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         used_words = []
         round_results = []
@@ -184,8 +201,28 @@ class Hangman:
             round_results.append(result)
             final_score += result["score"]
 
+            self.save_round(
+                game_id=game_id,
+                word=result["word"],
+                username=username,
+                round_id=round_number,
+                user_trys=result["user_trys"],
+                victory=result["victory"]
+            )
+
+        end_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        self.save_game(
+            game_id=game_id,
+            username=username,
+            start_date=start_date,
+            end_date=end_date,
+            final_score=final_score
+        )
+
         print("\n===== FIN DE LA PARTIDA =====")
         print(f"Jugador: {username}")
         print(f"Puntuacion final: {final_score}")
+        print("Resultados guardados correctamente en los ficheros CSV.")
 
         return username, round_results, final_score
