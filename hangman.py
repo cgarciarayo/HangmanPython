@@ -10,60 +10,67 @@ class Hangman:
         self.max_errors = 6
         self.hangman_states = [
             """
-------------
-|          |
-|
-|
-|
------
+   +---+
+   |   |
+       |
+       |
+       |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|
-|
------
+   +---+
+   |   |
+   O   |
+       |
+       |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|          |
-|
------
+   +---+
+   |   |
+   O   |
+   |   |
+       |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|         /|
-|
------
+   +---+
+   |   |
+   O   |
+  /|   |
+       |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|         /|\\
-|
------
+   +---+
+   |   |
+   O   |
+  /|\\  |
+       |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|         /|\\
-|         /
------
+   +---+
+   |   |
+   O   |
+  /|\\  |
+  /    |
+       |
+ =========
 """,
             """
-------------
-|          |
-|          O
-|         /|\\
-|         / \\
------
+   +---+
+   |   |
+   O   |
+  /|\\  |
+  / \\  |
+       |
+ =========
 """
         ]
 
@@ -87,6 +94,10 @@ class Hangman:
     def get_number_of_words(self):
         """Compruebo cuántas palabras hay disponibles para jugar."""
         total_words = len(self.words)
+
+        print("\n" + "=" * 55)
+        print("           COMPROBACION DE PALABRAS")
+        print("=" * 55)
 
         if total_words == 30:
             print("Palabras listas, ¡adelante!")
@@ -112,6 +123,24 @@ class Hangman:
 
         return " ".join(progress)
 
+    def show_round_header(self, username, round_number):
+        """Muestro la cabecera visual de la ronda."""
+        print("\n" + "=" * 55)
+        print(f"                    RONDA {round_number}")
+        print("=" * 55)
+        print(f"Jugador: {username}")
+
+    def show_status(self, secret_word, guessed_letters, wrong_letters, errors):
+        """Muestro el estado actual de la ronda."""
+        print(self.hangman_states[errors])
+        print(f"Palabra: {self.show_word_progress(secret_word, guessed_letters)}")
+        print(f"Intentos restantes: {self.max_errors - errors}")
+
+        if wrong_letters:
+            print("Letras falladas:", ", ".join(wrong_letters).upper())
+        else:
+            print("Letras falladas: Ninguna")
+
     def play_round(self, username, round_number, used_words):
         """Juego una ronda completa del ahorcado."""
         secret_word = self.choose_word(used_words)
@@ -121,34 +150,31 @@ class Hangman:
         wrong_letters = []
         errors = 0
 
-        print(f"\n===== RONDA {round_number} =====")
-        print(f"Jugador: {username}")
+        self.show_round_header(username, round_number)
 
         while errors < self.max_errors:
-            print(self.hangman_states[errors])
-            print("Palabra:", self.show_word_progress(secret_word, guessed_letters))
-
-            if wrong_letters:
-                print("Letras falladas:", ", ".join(wrong_letters).upper())
+            self.show_status(secret_word, guessed_letters, wrong_letters, errors)
 
             user_letter = input("Introduce una letra: ").strip().lower()
 
             if len(user_letter) != 1 or not user_letter.isalpha():
-                print("Debes introducir solo una letra.")
+                print("Entrada no valida. Debes introducir solo una letra.")
                 continue
 
             if user_letter in guessed_letters or user_letter in wrong_letters:
-                print("Esa letra ya la habias probado.")
+                print("Esa letra ya la habias probado. Intenta con otra.")
                 continue
 
             if user_letter in secret_word:
                 guessed_letters.append(user_letter)
-                print("¡Acierto!")
+                print("¡Bien! La letra esta en la palabra.")
 
                 if all(letter in guessed_letters for letter in secret_word):
-                    print(self.hangman_states[errors])
-                    print("Palabra:", self.show_word_progress(secret_word, guessed_letters))
-                    print("¡Has acertado la palabra!")
+                    print("\n" + "-" * 55)
+                    print("¡Enhorabuena! Has acertado la palabra.")
+                    print(f"Palabra resuelta: {self.show_word_progress(secret_word, guessed_letters)}")
+                    print("-" * 55)
+
                     return {
                         "word": secret_word,
                         "user_trys": errors,
@@ -158,10 +184,13 @@ class Hangman:
             else:
                 wrong_letters.append(user_letter)
                 errors += 1
-                print("Fallo.")
+                print("No esta la letra. Pierdes un intento.")
 
         print(self.hangman_states[errors])
-        print(f"No has acertado. La palabra era: {secret_word.upper()}")
+        print("\n" + "-" * 55)
+        print("Has agotado todos los intentos.")
+        print(f"La palabra correcta era: {secret_word.upper()}")
+        print("-" * 55)
 
         return {
             "word": secret_word,
@@ -182,8 +211,35 @@ class Hangman:
             writer = csv.writer(file)
             writer.writerow([game_id, word, username, round_id, user_trys, victory])
 
+    def show_final_message(self, username, final_score):
+        """Muestro el resumen final de la partida."""
+        print("\n" + "=" * 55)
+        print("                 FIN DE LA PARTIDA")
+        print("=" * 55)
+        print(f"Jugador: {username}")
+        print(f"Puntuacion final: {final_score} de 3")
+
+        if final_score == 3:
+            print("Resultado excelente. Has completado una gran partida.")
+        elif final_score == 2:
+            print("Muy buen resultado. Has estado cerca de la partida perfecta.")
+        elif final_score == 1:
+            print("Has conseguido una ronda. Puedes mejorar en la siguiente partida.")
+        else:
+            print("Esta vez no ha habido suerte. Intentalo de nuevo.")
+
+        print("Resultados guardados correctamente en los ficheros CSV.")
+        print("=" * 55)
+
     def play_game(self):
         """Ejecuto una partida completa de 3 rondas y guardo sus resultados."""
+        print("=" * 55)
+        print("             BIENVENIDA AL JUEGO DEL AHORCADO")
+        print("=" * 55)
+        print("Tendras que superar 3 rondas adivinando una palabra en cada una.")
+        print(f"Dispones de {self.max_errors} errores maximos por ronda.")
+        print("=" * 55)
+
         username = input("Introduce tu nombre de usuario: ").strip()
 
         while not username:
@@ -220,9 +276,6 @@ class Hangman:
             final_score=final_score
         )
 
-        print("\n===== FIN DE LA PARTIDA =====")
-        print(f"Jugador: {username}")
-        print(f"Puntuacion final: {final_score}")
-        print("Resultados guardados correctamente en los ficheros CSV.")
+        self.show_final_message(username, final_score)
 
         return username, round_results, final_score
